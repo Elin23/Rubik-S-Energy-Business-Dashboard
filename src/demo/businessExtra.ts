@@ -1,0 +1,12 @@
+import type{Row}from'../types/business';
+export type Extra={systems:Row[];visits:Row[];cleaning:Row[];content:Row[];devices:Row[];company:Row;auditLogs:Row[];catalogs:Record<string,string[]>};
+export const demoExtra:Extra={
+ auditLogs:[],
+ catalogs:{category:['ألواح شمسية','بطاريات','إنفرترات','هياكل وكابلات','قواطع وحماية','خدمات وتركيب'],currency:['USD','SYP'],power:['3 kW','5 kW','6 kW','8 kW','10 kW'],panel:['JA Solar 585W','LONGi 600W'],inverter:['Growatt SPF 6000','Deye Hybrid'],battery:['Dyness 10kWh','Pylontech US3000'],technician:['المهندس بلال','الفني عمر'],kind_cleaning:['ألواح شمسية','فلاتر الإنفرتر'],device_category:['إنفرتر','بطارية','لوح شمسي','قواطع وحماية'],model:['Growatt SPF 6000','Dyness'],city:['دمشق','ريف دمشق','حلب','حمص','حماة','اللاذقية','طرطوس','إدلب','دير الزور','الرقة','الحسكة','درعا','السويداء','القنيطرة']},
+ systems:[{id:'sys-1',customerId:'customer-linked',name:'منظومة منزلية 6 كيلو',power:'6 kW',panel:'JA Solar 585W',inverter:'Growatt SPF 6000',battery:'Dyness 10kWh',installed_at:'2026-08-12',notes:'سطح جنوب شرقي'}],
+ visits:[{id:'v-1',systemId:'sys-1',scheduled_at:'2026-12-15',technician:'المهندس بلال',status:'مجدولة',note:'فحص دوري للإنفرتر والبطاريات'},{id:'v-2',systemId:'sys-1',scheduled_at:'2026-10-15',technician:'الفني عمر',status:'مكتملة',note:'فحص دوري'}],
+ cleaning:[{id:'cl-1',systemId:'sys-1',kind:'ألواح شمسية',performed_at:'2026-11-04',by:'أحمد سامر'},{id:'cl-2',systemId:'sys-1',kind:'فلاتر الإنفرتر',performed_at:'2026-10-18',by:'أحمد سامر'}],
+ content:[{id:'ct-1',kind:'offer',title:'فحص دوري للمنظومات',body:'عرض على خدمات الفحص والمتابعة.',date:'2026-11-20'},{id:'ct-2',kind:'project',title:'تركيب منظومة منزلية',body:'مشروع منظومة طاقة شمسية 6 كيلوواط.',date:'2026-11-09'},{id:'ct-3',kind:'news',title:'أساسيات ترشيد استهلاك الطاقة',body:'نصائح عامة للعملاء.',date:'2026-11-18'}],
+ devices:[{id:'dev-1',category:'إنفرتر',model:'Growatt SPF 6000',code:'E01',meaning:'انخفاض جهد البطارية',guidance:'خفف الأحمال غير الضرورية وتواصل مع فني مؤهل عند تكرار التحذير.'},{id:'dev-2',category:'بطارية',model:'Dyness',code:'ALM-02',meaning:'تحذير توازن الخلايا',guidance:'لا تفتح البطارية واتصل بالشركة المصنعة أو الفني المعتمد.'}],
+ company:{name:'الهادي للطاقة الشمسية',city:'دمشق',phone:'+963944000111',whatsapp:'+963944000111',description:'تصميم وتركيب وصيانة منظومات الطاقة الشمسية المنزلية والتجارية.',owner:'فراس الهادي',currency:'USD'}
+};
