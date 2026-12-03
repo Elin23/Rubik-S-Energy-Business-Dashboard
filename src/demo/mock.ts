@@ -46,8 +46,8 @@ export const initial={
   {id:'g3',title:'فهم تنظيف الألواح بأمان',category:'العناية والتنظيف الآمن',summary:'الاهتمام بالصيانة دون تعريض نفسك للخطر.',body:'قبل التفكير بالتنظيف، اتبع تعليمات الشركة المصنعة وتعليمات السلامة الخاصة بموقع التركيب. لا تصعد إلى السطح أو تلامس معدات كهربائية إذا كانت هناك مخاطر؛ اطلب خدمة مهنية.',source_url:'',published:true,updated_at:stamp(-1)}
  ],
  tickets:[
-  {id:'t1',submitted_by:'customer-linked',company_id:'co-a',source:'customer',subject:'استفسار عن إشعار الصيانة',body:'أرغب بمعرفة موعد الصيانة القادم لمنظومتي.',status:'open',response:'',created_at:stamp(-2)},
-  {id:'t2',submitted_by:'owner-a',company_id:'co-a',source:'business',subject:'طلب مساعدة بإدارة العملاء',body:'كيف يمكن متابعة طلبات الانضمام الجديدة؟',status:'in_progress',response:'سيتم متابعة الطلب مع فريق الشركة.',created_at:stamp(-3)}
+  {id:'t1',submitted_by:'customer-linked',company_id:'co-a' as string|null,source:'customer',subject:'استفسار عن إشعار الصيانة',body:'أرغب بمعرفة موعد الصيانة القادم لمنظومتي.',status:'open',response:'',created_at:stamp(-2)},
+  {id:'t2',submitted_by:'owner-a',company_id:'co-a' as string|null,source:'business',subject:'طلب مساعدة بإدارة العملاء',body:'كيف يمكن متابعة طلبات الانضمام الجديدة؟',status:'in_progress',response:'سيتم متابعة الطلب مع فريق الشركة.',created_at:stamp(-3)}
  ],
  audits:[{id:'au1',company_id:'co-a',actor:'فراس الهادي',action:'update',entity_type:'منتج',before_value:{price:85},after_value:{price:89},created_at:stamp(-4)}],
  deletedUserIds:[] as string[],
@@ -74,6 +74,7 @@ export function createDemoEngine(read:()=>Promise<any>,write:(value:any)=>Promis
   if(pathname==='/auth/login'){
    const byPhone=data.users.find((u:any)=>u.phone===body.phone);
    const chosen=byPhone || data.users.find((u:any)=>u.id=== (identity==='platform'?'platform-owner':identity==='business'?'owner-a':'customer-free'));
+   if(!chosen)throw Error('الحساب غير موجود في بيانات المعاينة');
    if(identity==='platform'&&chosen.role!=='platform_owner')throw Error('هذا الحساب ليس مالك المنصة');
    if(identity==='business'&&!['company_owner','company_admin'].includes(chosen.role))throw Error('هذا الحساب ليس من موظفي الشركات');
    if(identity==='mobile'&&chosen.role!=='customer')throw Error('يرجى استخدام حساب عميل للمعاينة');
@@ -92,22 +93,26 @@ export function createDemoEngine(read:()=>Promise<any>,write:(value:any)=>Promis
   }
   if(pathname==='/public/guides')return {guides:data.guides.filter((g:any)=>g.published)};
   if(pathname==='/customer/overview'){
-   const m=membership(user()?.id);if(!m)return {linked:false,system:null,visits:[],cleaning:[]};
-   return {linked:true,company:data.companies.find((c:any)=>c.id===m.companyId),system:{id:'sys-preview',name:'منظومة شمسية منزلية 6 كيلوواط',description:'ألواح JA Solar، إنفرتر Growatt، وبطارية تخزين'},visits:[{id:'visit-demo',scheduled_at:stamp(14),status:'مجدولة',note:'فحص دوري للمنظومة'}],cleaning:(data.cleaning||[]).filter((c:any)=>c.userId===user()?.id)};
+   const currentUser=user();if(!currentUser)throw Error('يجب تسجيل الدخول أولًا');
+   const m=membership(currentUser.id);if(!m)return {linked:false,system:null,visits:[],cleaning:[]};
+   return {linked:true,company:data.companies.find((c:any)=>c.id===m.companyId),system:{id:'sys-preview',name:'منظومة شمسية منزلية 6 كيلوواط',description:'ألواح JA Solar، إنفرتر Growatt، وبطارية تخزين'},visits:[{id:'visit-demo',scheduled_at:stamp(14),status:'مجدولة',note:'فحص دوري للمنظومة'}],cleaning:(data.cleaning||[]).filter((c:any)=>c.userId===currentUser.id)};
   }
   if(pathname==='/customer/memberships/request'&&method==='POST'){
-   const existing=data.memberships.find((m:any)=>m.userId===user()?.id&&m.companyId===body.companyId);
-   if(existing){existing.status='pending';existing.joined_at=null}else data.memberships.push({id:uid(),userId:user()?.id,companyId:body.companyId,status:'pending',joined_at:null,requested_at:stamp()});
+   const currentUser=user();if(!currentUser)throw Error('يجب تسجيل الدخول أولًا');
+   const existing=data.memberships.find((m:any)=>m.userId===currentUser.id&&m.companyId===body.companyId);
+   if(existing){existing.status='pending';existing.joined_at=null}else data.memberships.push({id:uid(),userId:currentUser.id,companyId:body.companyId,status:'pending',joined_at:null,requested_at:stamp()});
    return out({status:'pending'},true);
   }
   if(pathname==='/customer/contact-attempts'&&method==='POST'){
-   data.attempts.unshift({id:uid(),userId:user()?.id,companyId:body.companyId,channel:body.channel,source:body.source||'ملف الشركة',clicked_at:stamp()});return out({notice:'محاولة فتح قناة التواصل فقط'},true)
+   const currentUser=user();if(!currentUser)throw Error('يجب تسجيل الدخول أولًا');
+   data.attempts.unshift({id:uid(),userId:currentUser.id,companyId:body.companyId,channel:body.channel,source:body.source||'ملف الشركة',clicked_at:stamp()});return out({notice:'محاولة فتح قناة التواصل فقط'},true)
   }
   if(pathname==='/customer/cleaning'&&method==='POST'){
    data.cleaning||=[];data.cleaning.unshift({id:uid(),userId:user()?.id,kind:body.kind,performed_at:stamp()});return out({ok:true},true)
   }
   if(pathname==='/support/tickets'&&method==='POST'){
-   data.tickets.unshift({id:uid(),submitted_by:user()?.id,company_id:user()?.companyId||null,source:identity==='business'?'business':'customer',subject:body.subject,body:body.body,status:'open',response:'',created_at:stamp()});return out({ok:true},true)
+   const currentUser=user();if(!currentUser)throw Error('يجب تسجيل الدخول أولًا');
+   data.tickets.unshift({id:uid(),submitted_by:currentUser.id,company_id:currentUser.companyId||null,source:identity==='business'?'business':'customer',subject:body.subject,body:body.body,status:'open',response:'',created_at:stamp()});return out({ok:true},true)
   }
   if(pathname==='/support/mine')return {tickets:data.tickets.filter((t:any)=>t.submitted_by===user()?.id)};
   if(pathname==='/platform/summary')return {summary:{active_companies:data.companies.filter((c:any)=>c.status==='active').length,customers:data.users.filter((u:any)=>u.role==='customer').length,active_memberships:data.memberships.filter((m:any)=>m.status==='active').length,contact_attempts:data.attempts.length,open_tickets:data.tickets.filter((t:any)=>t.status!=='closed').length}};
